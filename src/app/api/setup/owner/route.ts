@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
@@ -7,37 +6,18 @@ import { authAccount, authUser } from "@/db/auth-schema";
 import { auditEvents, staff } from "@/db/schema";
 
 const ownerBootstrapSchema = z.object({
-  bootstrapSecret: z.string().min(1),
   firstName: z.string().trim().min(1).max(100),
   lastName: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(320),
   password: z.string().min(8).max(128),
 });
 
-function secretsMatch(provided: string, expected: string) {
-  const providedBuffer = Buffer.from(provided);
-  const expectedBuffer = Buffer.from(expected);
-
-  if (providedBuffer.length !== expectedBuffer.length) return false;
-
-  return timingSafeEqual(providedBuffer, expectedBuffer);
-}
-
 export async function POST(request: Request) {
-  const expectedSecret = process.env.OWNER_BOOTSTRAP_SECRET;
-
-  if (!expectedSecret) {
-    return Response.json(
-      { error: "Owner bootstrap is not configured." },
-      { status: 503 },
-    );
-  }
-
   const body = await request.json().catch(() => null);
   const parsed = ownerBootstrapSchema.safeParse(body);
 
-  if (!parsed.success || !secretsMatch(parsed.data.bootstrapSecret, expectedSecret)) {
-    return Response.json({ error: "Invalid bootstrap request." }, { status: 401 });
+  if (!parsed.success) {
+    return Response.json({ error: "Invalid owner details." }, { status: 400 });
   }
 
   const { firstName, lastName, email, password } = parsed.data;
@@ -102,37 +82,21 @@ export async function POST(request: Request) {
         entityType: "STAFF",
         entityId: staffId,
         previousData: null,
-        newData: {
-          firstName,
-          lastName,
-          email: normalizedEmail,
-          role: "OWNER",
-        },
-        metadata: {
-          source: "owner_bootstrap",
-        },
+        newData: { firstName, lastName, email: normalizedEmail, role: "OWNER" },
+        metadata: { source: "owner_bootstrap" },
       });
 
       return { created: true as const };
     });
 
     if (!result.created) {
-      return Response.json(
-        { error: "Owner has already been created." },
-        { status: 410 },
-      );
+      return Response.json({ error: "Owner has already been created." }, { status: 410 });
     }
 
-    return Response.json(
-      { ok: true, message: "Owner created successfully." },
-      { status: 201 },
-    );
+    return Response.json({ ok: true, message: "Owner created successfully." }, { status: 201 });
   } catch (error) {
     if (error instanceof Error && error.message === "AUTH_EMAIL_ALREADY_EXISTS") {
-      return Response.json(
-        { error: "That email is already registered." },
-        { status: 409 },
-      );
+      return Response.json({ error: "That email is already registered." }, { status: 409 });
     }
 
     if (
@@ -140,16 +104,10 @@ export async function POST(request: Request) {
       (error.message.includes("staff_single_owner_unique") ||
         error.message.includes("staff_role"))
     ) {
-      return Response.json(
-        { error: "Owner has already been created." },
-        { status: 410 },
-      );
+      return Response.json({ error: "Owner has already been created." }, { status: 410 });
     }
 
     console.error("Owner bootstrap failed", error);
-    return Response.json(
-      { error: "Unable to create owner." },
-      { status: 500 },
-    );
+    return Response.json({ error: "Unable to create owner." }, { status: 500 });
   }
 }
