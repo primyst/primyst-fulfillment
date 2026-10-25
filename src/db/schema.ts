@@ -55,6 +55,7 @@ export const staff = pgTable("staff", {
   email: text("email").notNull().unique(),
   role: staffRole("role").notNull(),
   status: staffStatus("status").default("ACTIVE").notNull(),
+  authUserId: text("auth_user_id").unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
