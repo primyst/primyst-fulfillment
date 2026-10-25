@@ -45,6 +45,7 @@ export async function POST(request: Request) {
         email: body.email,
         password: body.password,
       },
+      headers: new Headers({ "x-bootstrap-secret": expectedSecret }),
     });
 
     await db.insert(staff).values({
