@@ -1,6 +1,6 @@
 import { boolean, index, text, timestamp, uniqueIndex, pgTable } from "drizzle-orm/pg-core";
 
-export const authUser = pgTable("user", {
+export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
@@ -10,7 +10,7 @@ export const authUser = pgTable("user", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
-export const authSession = pgTable(
+export const session = pgTable(
   "session",
   {
     id: text("id").primaryKey(),
@@ -20,12 +20,12 @@ export const authSession = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
-    userId: text("user_id").notNull().references(() => authUser.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   },
   (table) => [index("session_user_id_idx").on(table.userId)],
 );
 
-export const authAccount = pgTable(
+export const account = pgTable(
   "account",
   {
     id: text("id").primaryKey(),
@@ -48,7 +48,7 @@ export const authAccount = pgTable(
   ],
 );
 
-export const authVerification = pgTable(
+export const verification = pgTable(
   "verification",
   {
     id: text("id").primaryKey(),
