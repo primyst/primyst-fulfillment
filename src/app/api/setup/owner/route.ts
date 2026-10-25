@@ -73,7 +73,7 @@ export async function POST(request: Request) {
         email: normalizedEmail,
         role: "OWNER",
         status: "ACTIVE",
-        userId: userId,
+        authUserId: userId,
       });
 
       await tx.insert(auditEvents).values({
