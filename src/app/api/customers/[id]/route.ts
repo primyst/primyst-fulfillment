@@ -1,15 +1,12 @@
 import { NextRequest } from "next/server";
 import { getCustomer, updateCustomer } from "@/lib/customers/service";
 import { updateCustomerSchema } from "@/lib/validation/customer";
-import { requireStaff } from "@/lib/auth/require-staff";
+import { getAuthenticatedStaff } from "@/lib/auth/get-staff";
 
-function actorIdFromRequest(request: NextRequest) {
-  return request.headers.get("x-staff-id");
-}
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireStaff(actorIdFromRequest(request));
+    if (!(await getAuthenticatedStaff())) throw new Error("AUTHENTICATION_REQUIRED");
     const { id } = await params;
     const customer = await getCustomer(id);
     if (!customer) return Response.json({ error: "Customer not found" }, { status: 404 });
@@ -24,7 +21,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const actor = await requireStaff(actorIdFromRequest(request));
+    const actor = await getAuthenticatedStaff();
+    if (!actor) throw new Error("AUTHENTICATION_REQUIRED");
     const { id } = await params;
     const body = updateCustomerSchema.parse(await request.json());
     const customer = await updateCustomer(id, body, actor.id);
