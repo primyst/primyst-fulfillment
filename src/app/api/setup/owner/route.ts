@@ -2,7 +2,7 @@ import { z } from "zod";
 import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { authAccount, authUser } from "@/db/auth-schema";
+import { account, user } from "@/db/auth-schema";
 import { auditEvents, staff } from "@/db/schema";
 
 const ownerBootstrapSchema = z.object({
@@ -38,9 +38,9 @@ export async function POST(request: Request) {
       }
 
       const existingUser = await tx
-        .select({ id: authUser.id })
-        .from(authUser)
-        .where(eq(authUser.email, normalizedEmail))
+        .select({ id: user.id })
+        .from(user)
+        .where(eq(user.email, normalizedEmail))
         .limit(1);
 
       if (existingUser.length > 0) {
@@ -51,14 +51,14 @@ export async function POST(request: Request) {
       const staffId = crypto.randomUUID();
       const accountId = crypto.randomUUID();
 
-      await tx.insert(authUser).values({
+      await tx.insert(user).values({
         id: userId,
         name,
         email: normalizedEmail,
         emailVerified: true,
       });
 
-      await tx.insert(authAccount).values({
+      await tx.insert(account).values({
         id: accountId,
         accountId: userId,
         providerId: "credential",
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
         email: normalizedEmail,
         role: "OWNER",
         status: "ACTIVE",
-        authUserId: userId,
+        userId: userId,
       });
 
       await tx.insert(auditEvents).values({
