@@ -1,15 +1,12 @@
 import { NextRequest } from "next/server";
 import { createCustomerSchema, customerListQuerySchema } from "@/lib/validation/customer";
-import { requireStaff } from "@/lib/auth/require-staff";
+import { getAuthenticatedStaff } from "@/lib/auth/get-staff";
 import { createCustomer, listCustomers } from "@/lib/customers/service";
 
-function actorIdFromRequest(request: NextRequest) {
-  return request.headers.get("x-staff-id");
-}
 
 export async function GET(request: NextRequest) {
   try {
-    await requireStaff(actorIdFromRequest(request));
+    if (!(await getAuthenticatedStaff())) throw new Error("AUTHENTICATION_REQUIRED");
     const query = customerListQuerySchema.parse({
       search: request.nextUrl.searchParams.get("search") ?? undefined,
       status: request.nextUrl.searchParams.get("status") ?? undefined,
@@ -30,7 +27,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const actor = await requireStaff(actorIdFromRequest(request));
+    const actor = await getAuthenticatedStaff();
+    if (!actor) throw new Error("AUTHENTICATION_REQUIRED");
     const body = createCustomerSchema.parse(await request.json());
     return Response.json(await createCustomer(body, actor.id), { status: 201 });
   } catch (error) {
