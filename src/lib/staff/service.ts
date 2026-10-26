@@ -126,7 +126,7 @@ export async function updateStaff(
       });
 
       if (input.status === "INACTIVE" && existing.authUserId) {
-        await tx.delete(authSession).where(eq(authSchemaSession.userId, existing.authUserId));
+        await tx.delete(authSession).where(eq(authSession.userId, existing.authUserId));
       }
     }
 
