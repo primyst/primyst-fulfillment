@@ -22,6 +22,7 @@ export async function PATCH(
     if (message === "FORBIDDEN") return NextResponse.json({ error: "You do not have permission to manage fulfilment." }, { status: 403 });
     if (message === "INVALID_FULFILMENT_TRANSITION") return NextResponse.json({ error: "Invalid fulfilment status transition." }, { status: 409 });
     if (message === "ASSIGNEE_REQUIRED") return NextResponse.json({ error: "Assign a warehouse staff member before starting picking." }, { status: 409 });
+    if (message === "MUST_BE_DISPATCHED") return NextResponse.json({ error: "A fulfilment must be dispatched before it can be delivered." }, { status: 409 });
     if (message === "INVENTORY_DISPATCH_CONFLICT") return NextResponse.json({ error: "Inventory could not be dispatched safely." }, { status: 409 });
     return NextResponse.json({ error: "Unable to update fulfilment." }, { status: 500 });
   }
