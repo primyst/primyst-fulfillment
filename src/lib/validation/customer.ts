@@ -2,17 +2,35 @@ import { z } from "zod";
 
 export const customerStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
 
-const optionalText = z.string().trim().min(1).max(500).nullable().optional();
+const optionalText = z.preprocess(
+  (value) => value === "" ? null : value,
+  z.string().trim().min(1).max(500).nullable().optional(),
+);
+
+const optionalEmail = z.preprocess(
+  (value) => value === "" ? null : value,
+  z.string().trim().email().max(320).nullable().optional(),
+);
+
+const optionalPhone = z.preprocess(
+  (value) => value === "" ? null : value,
+  z.string().trim().min(3).max(50).nullable().optional(),
+);
+
+const optionalPostcode = z.preprocess(
+  (value) => value === "" ? null : value,
+  z.string().trim().max(20).nullable().optional(),
+);
 
 export const createCustomerSchema = z.object({
   businessName: z.string().trim().min(1).max(200),
   contactName: z.string().trim().min(1).max(200),
-  email: z.string().trim().email().max(320).nullable().optional(),
-  phone: z.string().trim().min(3).max(50).nullable().optional(),
+  email: optionalEmail,
+  phone: optionalPhone,
   addressLine1: optionalText,
   addressLine2: optionalText,
   city: optionalText,
-  postcode: z.string().trim().max(20).nullable().optional(),
+  postcode: optionalPostcode,
   country: z.string().trim().min(2).max(100).default("United Kingdom"),
   notes: optionalText,
 });
