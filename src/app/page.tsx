@@ -1,28 +1,43 @@
-import { db } from "@/lib/db";
-import { sql } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { AppShell } from "@/components/app-shell";
+import { getAuthenticatedStaff } from "@/lib/auth/get-staff";
+
+const roleLabels: Record<string, string> = {
+  OWNER: "Owner",
+  ADMINISTRATOR: "Administrator",
+  OPERATIONS_MANAGER: "Operations Manager",
+  WAREHOUSE_STAFF: "Warehouse Staff",
+  ACCOUNTANT: "Accountant",
+};
 
 export default async function Home() {
-  let databaseStatus = "Not checked";
+  const staff = await getAuthenticatedStaff();
 
-  try {
-    await db.execute(sql`select 1`);
-    databaseStatus = "Connected";
-  } catch {
-    databaseStatus = "Connection failed";
-  }
+  if (!staff) redirect("/sign-in");
 
   return (
-    <main style={{ padding: 32, fontFamily: "system-ui, sans-serif" }}>
-      <p style={{ marginBottom: 8, color: "#666" }}>Primyst Solutions</p>
-      <h1 style={{ fontSize: 36, margin: 0 }}>Primyst Fulfilment</h1>
-      <p style={{ marginTop: 12, color: "#555" }}>
-        Internal business operations platform.
-      </p>
-
-      <section style={{ marginTop: 32, padding: 20, border: "1px solid #ddd", borderRadius: 12 }}>
-        <strong>Database</strong>
-        <p style={{ margin: "8px 0 0" }}>{databaseStatus}</p>
+    <AppShell staff={staff}>
+      <section>
+        <p style={{ color: "#666", marginBottom: 8 }}>Dashboard</p>
+        <h1 style={{ margin: 0 }}>Good to see you, {staff.firstName}.</h1>
+        <p style={{ marginTop: 10, color: "#555" }}>
+          You are signed in as {roleLabels[staff.role] ?? staff.role}.
+        </p>
       </section>
-    </main>
+
+      <section style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+        gap: 16,
+        marginTop: 28,
+      }}>
+        {["Customers", "Orders", "Fulfilment"].map((module) => (
+          <article key={module} style={{ background: "#fff", border: "1px solid #e5e5e5", borderRadius: 12, padding: 20 }}>
+            <strong>{module}</strong>
+            <p style={{ color: "#666" }}>This module will be added in the next vertical slice.</p>
+          </article>
+        ))}
+      </section>
+    </AppShell>
   );
 }
