@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { account, user } from "@/db/auth-schema";
+import { account, session as authSession, user } from "@/db/auth-schema";
 import { auditEvents, staff, staffActivationTokens } from "@/db/schema";
 import type { CreateStaffInput, UpdateStaffInput } from "@/lib/validation/staff";
 
@@ -126,7 +126,7 @@ export async function updateStaff(
       });
 
       if (input.status === "INACTIVE" && existing.authUserId) {
-        await tx.delete(authSchemaSession).where(eq(authSchemaSession.userId, existing.authUserId));
+        await tx.delete(authSession).where(eq(authSchemaSession.userId, existing.authUserId));
       }
     }
 
