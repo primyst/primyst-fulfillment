@@ -18,7 +18,7 @@ import { sql } from "drizzle-orm";
 export const customerStatus = pgEnum("customer_status", ["ACTIVE", "INACTIVE"]);
 export const productStatus = pgEnum("product_status", ["ACTIVE", "INACTIVE"]);
 export const orderStatus = pgEnum("order_status", ["DRAFT", "AWAITING_PAYMENT", "PAID", "CANCELLED", "REFUNDED"]);
-export const paymentStatus = pgEnum("payment_status", ["PENDING", "SUCCESSFUL", "FAILED", "REFUNDED"]);
+export const paymentStatus = pgEnum("payment_status", ["PENDING", "CONFIRMED", "FAILED", "REFUNDED"]);
 export const fulfilmentStatus = pgEnum("fulfilment_status", ["PENDING", "PICKING", "PACKING", "DISPATCHED", "DELIVERED", "CANCELLED"]);
 export const staffRole = pgEnum("staff_role", ["OWNER", "ADMINISTRATOR", "OPERATIONS_MANAGER", "WAREHOUSE_STAFF", "ACCOUNTANT"]);
 export const staffStatus = pgEnum("staff_status", ["ACTIVE", "INACTIVE"]);
@@ -142,9 +142,11 @@ export const orderItems = pgTable("order_items", {
 export const payments = pgTable("payments", {
   id: uuid("id").defaultRandom().primaryKey(),
   orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "restrict" }),
-  provider: text("provider").default("STRIPE").notNull(),
-  providerReference: text("provider_reference").notNull().unique(),
-  checkoutUrl: text("checkout_url"),
+  provider: text("provider").default("MANUAL").notNull(),
+  providerReference: text("provider_reference").unique(),
+  paymentMethod: text("payment_method").default("BANK_TRANSFER").notNull(),
+  confirmedBy: uuid("confirmed_by").references(() => staff.id, { onDelete: "restrict" }),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
   amount: bigint("amount", { mode: "number" }).notNull(),
   currency: char("currency", { length: 3 }).default("GBP").notNull(),
   status: paymentStatus("status").default("PENDING").notNull(),
