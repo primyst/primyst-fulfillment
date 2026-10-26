@@ -63,7 +63,7 @@ export function AppShell({ children, staff }: Props) {
         fontSize: 14,
       }}>
         <a href="/">Dashboard</a>
-        {canManageStaff ? <a href="/staff">Staff</a> : null}<a href="/customers">Customers</a><a href="/products">Products</a><a href="/inventory">Inventory</a>
+        {canManageStaff ? <a href="/staff">Staff</a> : null}<a href="/customers">Customers</a><a href="/products">Products</a><a href="/inventory">Inventory</a><a href="/orders">Orders</a>
       </nav>
 
       <main style={{ maxWidth: 1180, margin: "0 auto", padding: 24 }}>
