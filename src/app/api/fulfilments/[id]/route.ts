@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireFulfilmentManager } from "@/lib/authorization/fulfilment";
+import { requireFulfilmentManager, requireFulfilmentViewer } from "@/lib/authorization/fulfilment";
 import { getFulfilment, updateFulfilment } from "@/lib/fulfilments/service";
 import { updateFulfilmentSchema } from "@/lib/validation/fulfilment";
 
