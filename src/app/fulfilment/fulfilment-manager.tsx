@@ -9,9 +9,9 @@ type Row = {
 type Staff = { id: string; name: string; role: string };
 
 const nextStatuses: Record<string, string[]> = {
-  PENDING: ["PICKING", "CANCELLED"],
-  PICKING: ["PACKING", "CANCELLED"],
-  PACKING: ["DISPATCHED", "CANCELLED"],
+  PENDING: ["PICKING"],
+  PICKING: ["PACKING"],
+  PACKING: ["DISPATCHED"],
   DISPATCHED: ["DELIVERED"],
 };
 
@@ -74,7 +74,7 @@ export function FulfilmentManager({ initialRows, staff, canManage }: { initialRo
               {status === "PICKING" ? "Start picking" :
                status === "PACKING" ? "Start packing" :
                status === "DISPATCHED" ? "Dispatch" :
-               status === "DELIVERED" ? "Mark delivered" : "Cancel"}
+               status === "DELIVERED" ? "Mark delivered" : "Update"}
             </button>
           ))}
         </div> : null}
