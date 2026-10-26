@@ -1,9 +1,6 @@
 "use client";
 
 import { Suspense } from "react";
-
-"use client";
-
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -87,7 +84,6 @@ function ActivateStaffForm() {
     </main>
   );
 }
-
 
 export default function ActivateStaffPage() {
   return (
