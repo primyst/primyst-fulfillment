@@ -142,8 +142,9 @@ export const orderItems = pgTable("order_items", {
 export const payments = pgTable("payments", {
   id: uuid("id").defaultRandom().primaryKey(),
   orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "restrict" }),
-  provider: text("provider").default("PAYSTACK").notNull(),
+  provider: text("provider").default("STRIPE").notNull(),
   providerReference: text("provider_reference").notNull().unique(),
+  checkoutUrl: text("checkout_url"),
   amount: bigint("amount", { mode: "number" }).notNull(),
   currency: char("currency", { length: 3 }).default("GBP").notNull(),
   status: paymentStatus("status").default("PENDING").notNull(),
