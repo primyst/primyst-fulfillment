@@ -6,6 +6,14 @@ type Customer = { id: string; businessName: string; contactName: string };
 type Product = { id: string; sku: string; name: string; unitPriceAmount: number };
 type Order = { id: string; orderNumber: string; customerName: string; status: string; totalAmount: number; currency: string; createdAt: string };
 
+const paymentMethods = [
+  ["BANK_TRANSFER", "Bank transfer"],
+  ["CARD_POS", "Card / POS"],
+  ["CASH", "Cash"],
+  ["CREDIT_TERMS", "Credit terms"],
+  ["OTHER", "Other"],
+] as const;
+
 export function OrderManager({ initialOrders, customers, products, canManage }: {
   initialOrders: Order[]; customers: Customer[]; products: Product[]; canManage: boolean;
 }) {
@@ -16,6 +24,10 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
   const [shipping, setShipping] = useState("0");
   const [discount, setDiscount] = useState("0");
   const [reference, setReference] = useState("");
+  const [paymentOrderId, setPaymentOrderId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState("BANK_TRANSFER");
+  const [paymentReference, setPaymentReference] = useState("");
+  const [paymentNotes, setPaymentNotes] = useState("");
   const [error, setError] = useState("");
 
   async function refresh() {
@@ -44,24 +56,36 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
   }
 
   async function action(id: string, path: string) {
+    setError("");
     const response = await fetch(`/api/orders/${id}/${path}`, { method: "POST" });
     const data = await response.json();
     if (!response.ok) { setError(data.error ?? "Action failed."); return; }
     await refresh();
   }
 
-  async function startPayment(id: string) {
+  async function confirmPayment(id: string) {
     setError("");
-    const response = await fetch(`/api/orders/${id}/payment`, { method: "POST" });
+    const response = await fetch(`/api/orders/${id}/payment`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        method: paymentMethod,
+        reference: paymentReference,
+        notes: paymentNotes,
+      }),
+    });
     const data = await response.json();
-    if (!response.ok) { setError(data.error ?? "Unable to start payment."); return; }
-    window.location.href = data.checkoutUrl;
+    if (!response.ok) { setError(data.error ?? "Unable to confirm payment."); return; }
+    setPaymentOrderId(null);
+    setPaymentReference("");
+    setPaymentNotes("");
+    await refresh();
   }
 
   return <section>
     <p style={{ color: "#666", marginBottom: 6 }}>Orders</p>
     <h1 style={{ margin: 0 }}>Order desk</h1>
-    <p style={{ color: "#666" }}>Create customer orders and move drafts into payment.</p>
+    <p style={{ color: "#666" }}>Create customer orders, record payment and move confirmed orders into fulfilment.</p>
 
     {canManage ? <form onSubmit={createOrder} style={{ display: "grid", gap: 10, padding: 20, background: "#fff", border: "1px solid #e5e5e5", borderRadius: 10, margin: "20px 0" }}>
       <h2 style={{ margin: 0, fontSize: 18 }}>Create order</h2>
@@ -88,13 +112,32 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
         <strong>{order.orderNumber}</strong>
         <div>{order.customerName}</div>
         <div>£{(order.totalAmount / 100).toFixed(2)} · {order.status}</div>
+
         {canManage && order.status === "DRAFT" ? <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
           <button type="button" onClick={() => action(order.id, "submit")}>Submit for payment</button>
           <button type="button" onClick={() => action(order.id, "cancel")}>Cancel</button>
         </div> : null}
-        {canManage && order.status === "AWAITING_PAYMENT" ? <div style={{ marginTop: 8 }}>
-          <button type="button" onClick={() => startPayment(order.id)}>Pay with Stripe</button>
-        </div> : null}
+
+        {canManage && order.status === "AWAITING_PAYMENT" ? (
+          paymentOrderId === order.id ? (
+            <div style={{ display: "grid", gap: 8, marginTop: 12, padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
+              <strong>Confirm payment received</strong>
+              <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}>
+                {paymentMethods.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+              <input value={paymentReference} onChange={e => setPaymentReference(e.target.value)} placeholder="Payment reference (optional)" />
+              <input value={paymentNotes} onChange={e => setPaymentNotes(e.target.value)} placeholder="Notes (optional)" />
+              <div style={{ display: "flex", gap: 8 }}>
+                <button type="button" onClick={() => confirmPayment(order.id)}>Confirm payment</button>
+                <button type="button" onClick={() => setPaymentOrderId(null)}>Cancel</button>
+              </div>
+            </div>
+          ) : (
+            <div style={{ marginTop: 8 }}>
+              <button type="button" onClick={() => setPaymentOrderId(order.id)}>Record payment</button>
+            </div>
+          )
+        ) : null}
       </article>)}
       {orders.length === 0 ? <p>No orders yet.</p> : null}
     </div>
