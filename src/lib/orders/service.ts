@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { auditEvents, customers, orderItems, orders, products } from "@/db/schema";
 import { type CreateOrderInput } from "@/lib/validation/order";
@@ -55,9 +55,7 @@ export async function createOrder(input: CreateOrderInput, actorId: string) {
     const productIds = [...new Set(input.items.map((item) => item.productId))];
     if (productIds.length !== input.items.length) throw new Error("DUPLICATE_PRODUCTS");
 
-    const dbProducts = await tx.select().from(products).where(
-      sql`id = ANY(ARRAY[${sql.join(productIds.map((id) => sql`${id}::uuid`), sql`, `)}])`
-    );
+    const dbProducts = await tx.select().from(products).where(inArray(products.id, productIds));
 
     if (dbProducts.length !== productIds.length) throw new Error("PRODUCT_NOT_FOUND");
 
