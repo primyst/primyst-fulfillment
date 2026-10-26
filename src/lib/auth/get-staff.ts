@@ -14,6 +14,9 @@ export async function getAuthenticatedStaff() {
   const result = await db
     .select({
       id: staff.id,
+      firstName: staff.firstName,
+      lastName: staff.lastName,
+      email: staff.email,
       role: staff.role,
       status: staff.status,
     })
