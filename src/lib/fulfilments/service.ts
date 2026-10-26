@@ -4,9 +4,9 @@ import { db } from "@/lib/db";
 import type { UpdateFulfilmentInput } from "@/lib/validation/fulfilment";
 
 const transitions: Record<string, string[]> = {
-  PENDING: ["PICKING", "CANCELLED"],
-  PICKING: ["PACKING", "CANCELLED"],
-  PACKING: ["DISPATCHED", "CANCELLED"],
+  PENDING: ["PICKING"],
+  PICKING: ["PACKING"],
+  PACKING: ["DISPATCHED"],
   DISPATCHED: ["DELIVERED"],
   DELIVERED: [],
   CANCELLED: [],
