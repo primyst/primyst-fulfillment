@@ -1,11 +1,9 @@
-import { and, desc, eq, gte, lt, lte, sql, sum } from "drizzle-orm";
+import { and, desc, eq, gte, lt, sql, sum } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   auditEvents,
-  customers,
   fulfilments,
   inventory,
-  orderItems,
   orders,
   payments,
   products,
