@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 type Props = {
@@ -16,9 +16,21 @@ const roleLabels: Record<string, string> = {
   ACCOUNTANT: "Accountant",
 };
 
+const nav = [
+  ["/", "Dashboard"],
+  ["/customers", "Customers"],
+  ["/products", "Products"],
+  ["/inventory", "Inventory"],
+  ["/orders", "Orders"],
+  ["/fulfilment", "Fulfilment"],
+  ["/activity", "Activity"],
+] as const;
+
 export function AppShell({ children, staff }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
   const canManageStaff = staff.role === "OWNER" || staff.role === "ADMINISTRATOR";
+  const initials = `${staff.firstName[0] ?? ""}${staff.lastName[0] ?? ""}`.toUpperCase();
 
   async function signOut() {
     await authClient.signOut();
@@ -27,35 +39,37 @@ export function AppShell({ children, staff }: Props) {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f7f7f8", color: "#171717" }}>
-      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 24px", borderBottom: "1px solid #e5e5e5", background: "#fff" }}>
-        <div>
-          <strong>Primyst Fulfilment</strong>
-          <div style={{ marginTop: 4, fontSize: 13, color: "#666" }}>Internal operations</div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 14, fontWeight: 600 }}>{staff.firstName} {staff.lastName}</div>
-            <div style={{ fontSize: 12, color: "#666" }}>{roleLabels[staff.role] ?? staff.role}</div>
+    <div className="app-shell">
+      <header className="app-header">
+        <div className="brand">
+          <div className="brand-mark">P</div>
+          <div>
+            <div>Primyst Fulfilment</div>
+            <div className="brand-sub">Operations control centre</div>
           </div>
-          <button type="button" onClick={signOut}>Sign out</button>
+        </div>
+
+        <div className="user-chip">
+          <div className="user-meta">
+            <div style={{ fontWeight: 700 }}>{staff.firstName} {staff.lastName}</div>
+            <div className="user-role">{roleLabels[staff.role] ?? staff.role}</div>
+          </div>
+          <div className="avatar">{initials}</div>
+          <button className="btn-ghost" type="button" onClick={signOut}>Sign out</button>
         </div>
       </header>
 
-      <nav style={{ display: "flex", gap: 18, padding: "12px 24px", borderBottom: "1px solid #e5e5e5", background: "#fff", fontSize: 14 }}>
-        <a href="/">Dashboard</a>
-        {canManageStaff ? <a href="/staff">Staff</a> : null}
-        <a href="/customers">Customers</a>
-        <a href="/products">Products</a>
-        <a href="/inventory">Inventory</a>
-        <a href="/orders">Orders</a>
-        <a href="/fulfilment">Fulfilment</a>
-        <a href="/activity">Activity</a>
+      <nav className="app-nav" aria-label="Primary navigation">
+        {nav.map(([href, label]) => {
+          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          return <a key={href} className={`nav-link ${active ? "nav-link-active" : ""}`} href={href}>{label}</a>;
+        })}
+        {canManageStaff ? (
+          <a className={`nav-link ${pathname.startsWith("/staff") ? "nav-link-active" : ""}`} href="/staff">Staff</a>
+        ) : null}
       </nav>
 
-      <main style={{ maxWidth: 1180, margin: "0 auto", padding: 24 }}>
-        {children}
-      </main>
+      <main className="app-main">{children}</main>
     </div>
   );
 }
