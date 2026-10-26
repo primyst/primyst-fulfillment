@@ -102,7 +102,9 @@ export async function updateCustomer(id: string, input: UpdateCustomerInput, act
 
     await tx.insert(auditEvents).values({
       actorId,
-      action: input.status !== undefined && input.status !== existing.status\n        ? (input.status === "ACTIVE" ? "CUSTOMER_ACTIVATED" : "CUSTOMER_DEACTIVATED")\n        : "CUSTOMER_UPDATED",
+      action: input.status !== undefined && input.status !== existing.status
+        ? (input.status === "ACTIVE" ? "CUSTOMER_ACTIVATED" : "CUSTOMER_DEACTIVATED")
+        : "CUSTOMER_UPDATED",
       entityType: "CUSTOMER",
       entityId: id,
       previousData: auditSnapshot(existing),
