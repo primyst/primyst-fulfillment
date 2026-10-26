@@ -50,6 +50,14 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
     await refresh();
   }
 
+  async function startPayment(id: string) {
+    setError("");
+    const response = await fetch(`/api/orders/${id}/payment`, { method: "POST" });
+    const data = await response.json();
+    if (!response.ok) { setError(data.error ?? "Unable to start payment."); return; }
+    window.location.href = data.checkoutUrl;
+  }
+
   return <section>
     <p style={{ color: "#666", marginBottom: 6 }}>Orders</p>
     <h1 style={{ margin: 0 }}>Order desk</h1>
@@ -83,6 +91,9 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
         {canManage && order.status === "DRAFT" ? <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
           <button type="button" onClick={() => action(order.id, "submit")}>Submit for payment</button>
           <button type="button" onClick={() => action(order.id, "cancel")}>Cancel</button>
+        </div> : null}
+        {canManage && order.status === "AWAITING_PAYMENT" ? <div style={{ marginTop: 8 }}>
+          <button type="button" onClick={() => startPayment(order.id)}>Pay with Stripe</button>
         </div> : null}
       </article>)}
       {orders.length === 0 ? <p>No orders yet.</p> : null}
