@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import "../mockup.css";
 
 const nav = ["Dashboard", "Customers", "Products", "Inventory", "Orders", "Fulfilment", "Activity"];
 
-function Shell({ active, children }: { active: string; children: React.ReactNode }) {
+function Shell({ active, children }: { active: string; children: ReactNode }) {
   return <main className="mockup-page"><div className="mockup-frame"><header className="mockup-topbar"><div className="mockup-brand"><span className="mockup-logo">P</span><div>Primyst Fulfilment<small>Operations Control Centre</small></div></div><div className="mockup-user"><span>Alex Morgan · Operations Manager</span><span className="mockup-avatar">AM</span></div></header><div className="mockup-body"><aside className="mockup-sidebar"><div className="mockup-side-title">Workspace</div><nav className="mockup-nav">{nav.map(x => <div className={x === active ? "active" : ""} key={x}>{x}</div>)}</nav></aside><section className="mockup-main">{children}</section></div></div></main>;
 }
 
