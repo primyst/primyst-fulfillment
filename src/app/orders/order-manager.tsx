@@ -5,6 +5,7 @@ import { useState } from "react";
 type Customer = { id: string; businessName: string; contactName: string };
 type Product = { id: string; sku: string; name: string; unitPriceAmount: number };
 type Order = { id: string; orderNumber: string; customerName: string; status: string; totalAmount: number; currency: string; createdAt: string };
+type OrderItemDraft = { productId: string; quantity: string };
 
 const paymentMethods = [
   ["BANK_TRANSFER", "Bank transfer"],
@@ -19,8 +20,7 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
 }) {
   const [orders, setOrders] = useState(initialOrders);
   const [customerId, setCustomerId] = useState("");
-  const [productId, setProductId] = useState("");
-  const [quantity, setQuantity] = useState("1");
+  const [items, setItems] = useState<OrderItemDraft[]>([{ productId: "", quantity: "1" }]);
   const [shipping, setShipping] = useState("0");
   const [discount, setDiscount] = useState("0");
   const [reference, setReference] = useState("");
@@ -30,6 +30,18 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
   const [paymentNotes, setPaymentNotes] = useState("");
   const [error, setError] = useState("");
 
+  function updateItem(index: number, field: keyof OrderItemDraft, value: string) {
+    setItems(current => current.map((item, i) => i === index ? { ...item, [field]: value } : item));
+  }
+
+  function addItem() {
+    setItems(current => [...current, { productId: "", quantity: "1" }]);
+  }
+
+  function removeItem(index: number) {
+    setItems(current => current.length === 1 ? current : current.filter((_, i) => i !== index));
+  }
+
   async function refresh() {
     const r = await fetch("/api/orders");
     if (r.ok) setOrders(await r.json());
@@ -38,12 +50,28 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
   async function createOrder(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+
+    const validItems = items.map(item => ({
+      productId: item.productId,
+      quantity: Number(item.quantity),
+    }));
+
+    if (validItems.some(item => !item.productId || !Number.isInteger(item.quantity) || item.quantity < 1)) {
+      setError("Select a product and valid quantity for every line.");
+      return;
+    }
+
+    if (new Set(validItems.map(item => item.productId)).size !== validItems.length) {
+      setError("A product can only appear once in an order. Increase its quantity instead.");
+      return;
+    }
+
     const response = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         customerId,
-        items: [{ productId, quantity: Number(quantity) }],
+        items: validItems,
         shippingAmount: Math.round(Number(shipping) * 100),
         discountAmount: Math.round(Number(discount) * 100),
         customerReference: reference,
@@ -51,7 +79,12 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
     });
     const data = await response.json();
     if (!response.ok) { setError(data.error ?? "Unable to create order."); return; }
-    setCustomerId(""); setProductId(""); setQuantity("1"); setShipping("0"); setDiscount("0"); setReference("");
+
+    setCustomerId("");
+    setItems([{ productId: "", quantity: "1" }]);
+    setShipping("0");
+    setDiscount("0");
+    setReference("");
     await refresh();
   }
 
@@ -89,15 +122,35 @@ export function OrderManager({ initialOrders, customers, products, canManage }: 
 
     {canManage ? <form onSubmit={createOrder} style={{ display: "grid", gap: 10, padding: 20, background: "#fff", border: "1px solid #e5e5e5", borderRadius: 10, margin: "20px 0" }}>
       <h2 style={{ margin: 0, fontSize: 18 }}>Create order</h2>
+
       <select value={customerId} onChange={e => setCustomerId(e.target.value)} required>
         <option value="">Select customer</option>
         {customers.map(c => <option key={c.id} value={c.id}>{c.businessName} — {c.contactName}</option>)}
       </select>
-      <select value={productId} onChange={e => setProductId(e.target.value)} required>
-        <option value="">Select product</option>
-        {products.map(p => <option key={p.id} value={p.id}>{p.sku} — {p.name} (£{(p.unitPriceAmount / 100).toFixed(2)})</option>)}
-      </select>
-      <input type="number" min="1" value={quantity} onChange={e => setQuantity(e.target.value)} placeholder="Quantity" required />
+
+      <div style={{ display: "grid", gap: 8 }}>
+        <strong>Products</strong>
+        {items.map((item, index) => (
+          <div key={index} style={{ display: "grid", gridTemplateColumns: "1fr 110px auto", gap: 8, alignItems: "center" }}>
+            <select value={item.productId} onChange={e => updateItem(index, "productId", e.target.value)} required>
+              <option value="">Select product</option>
+              {products.map(p => (
+                <option
+                  key={p.id}
+                  value={p.id}
+                  disabled={items.some((other, otherIndex) => otherIndex !== index && other.productId === p.id)}
+                >
+                  {p.sku} — {p.name} (£{(p.unitPriceAmount / 100).toFixed(2)})
+                </option>
+              ))}
+            </select>
+            <input type="number" min="1" value={item.quantity} onChange={e => updateItem(index, "quantity", e.target.value)} placeholder="Qty" required />
+            <button type="button" onClick={() => removeItem(index)} disabled={items.length === 1}>Remove</button>
+          </div>
+        ))}
+        <button type="button" onClick={addItem}>+ Add product</button>
+      </div>
+
       <input type="number" min="0" step="0.01" value={discount} onChange={e => setDiscount(e.target.value)} placeholder="Discount (£)" />
       <input type="number" min="0" step="0.01" value={shipping} onChange={e => setShipping(e.target.value)} placeholder="Shipping (£)" />
       <input value={reference} onChange={e => setReference(e.target.value)} placeholder="Customer reference (optional)" />
