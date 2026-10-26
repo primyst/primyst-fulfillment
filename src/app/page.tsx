@@ -1,29 +1,33 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { getAuthenticatedStaff } from "@/lib/auth/get-staff";
 import { formatMoney, getDashboardSummary } from "@/lib/dashboard/service";
 
 const roleLabels: Record<string, string> = {
-  OWNER: "Owner",
-  ADMINISTRATOR: "Administrator",
-  OPERATIONS_MANAGER: "Operations Manager",
-  WAREHOUSE_STAFF: "Warehouse Staff",
-  ACCOUNTANT: "Accountant",
+  OWNER: "Owner", ADMINISTRATOR: "Administrator", OPERATIONS_MANAGER: "Operations Manager",
+  WAREHOUSE_STAFF: "Warehouse Staff", ACCOUNTANT: "Accountant",
+};
+
+const statusClass: Record<string, string> = {
+  DRAFT: "badge-neutral", AWAITING_PAYMENT: "badge-warning", PAID: "badge-success",
+  CANCELLED: "badge-danger", REFUNDED: "badge-neutral",
+  PENDING: "badge-warning", PICKING: "badge-blue", PACKING: "badge-blue",
+  DISPATCHED: "badge-success", DELIVERED: "badge-success",
 };
 
 export default async function Home() {
   const staff = await getAuthenticatedStaff();
   if (!staff) redirect("/sign-in");
-
   const summary = await getDashboardSummary();
 
   const cards = [
-    ["Orders today", summary.ordersToday],
-    ["Awaiting payment", summary.awaitingPayment],
-    ["Paid orders", summary.paidOrders],
-    ["Pending fulfilment", summary.pendingFulfilment],
-    ["Low stock", summary.lowStock],
-    ["Confirmed revenue", formatMoney(summary.confirmedRevenue)],
+    ["Orders today", summary.ordersToday, "New orders"],
+    ["Awaiting payment", summary.awaitingPayment, "Need confirmation"],
+    ["Paid orders", summary.paidOrders, "Ready / processing"],
+    ["Pending fulfilment", summary.pendingFulfilment, "Warehouse queue"],
+    ["Low stock", summary.lowStock, "At or below threshold"],
+    ["Confirmed revenue", formatMoney(summary.confirmedRevenue), "All confirmed payments"],
   ];
 
   return (
@@ -34,36 +38,96 @@ export default async function Home() {
           <h1 className="page-title">Good to see you, {staff.firstName}.</h1>
           <p className="page-description">Live operating position · {roleLabels[staff.role] ?? staff.role}</p>
         </div>
-        <div className="badge badge-success">System operational</div>
+        <div className="badge badge-success"><span className="status-dot" />System operational</div>
       </div>
-      <section style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))", gap:12 }}>
-        {cards.map(([label,value]) => <article className="card card-pad" key={String(label)}>
-          <div style={{ color:"var(--muted)", fontSize:12, fontWeight:600 }}>{label}</div>
-          <div style={{ marginTop:8, fontFamily:"Space Grotesk", fontSize:27, fontWeight:700 }}>{value}</div>
-          <span className="badge badge-neutral" style={{ marginTop:12 }}>Current</span>
-        </article>)}
+
+      <section className="metric-grid">
+        {cards.map(([label, value, hint]) => (
+          <article className="card metric-card" key={String(label)}>
+            <div className="metric-label">{label}</div>
+            <div className="metric-value">{value}</div>
+            <div className="metric-hint">{hint}</div>
+          </article>
+        ))}
       </section>
-      <section style={{ display:"grid", gridTemplateColumns:"minmax(0,1.6fr) minmax(280px,.8fr)", gap:16, marginTop:18 }}>
+
+      <section className="dashboard-grid dashboard-grid-primary">
         <article className="card card-pad">
-          <div style={{ display:"flex", justifyContent:"space-between", gap:16, alignItems:"center" }}>
-            <div><h2 style={{ margin:0 }}>Recent activity</h2><p className="page-description">A trace of the latest operational changes.</p></div>
-            <a href="/activity">View all →</a>
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Demand</p>
+              <h2>Orders created</h2>
+              <p className="page-description">Actual orders created over the last seven days.</p>
+            </div>
+            <span className="badge badge-neutral">7 days</span>
           </div>
-          <div style={{ marginTop:16 }}>
-            {summary.recentActivity.map(event => <div key={event.id} style={{ display:"grid", gridTemplateColumns:"1fr auto", gap:12, padding:"13px 0", borderTop:"1px solid #eef2f6" }}>
-              <div><div style={{ fontWeight:700 }}>{event.action.replaceAll("_"," ")}</div><div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>{event.entityType} · {event.actorName ?? "System"}</div></div>
-              <time style={{ color:"var(--muted)", fontSize:12 }}>{event.createdAt.toLocaleString("en-GB")}</time>
-            </div>)}
-            {summary.recentActivity.length === 0 ? <p className="page-description">No activity recorded yet.</p> : null}
+          <ActivityChart data={summary.orderActivity} />
+        </article>
+
+        <article className="card card-pad">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Order control</p>
+              <h2>Current pipeline</h2>
+              <p className="page-description">Live order distribution by status.</p>
+            </div>
+          </div>
+          <div className="pipeline-list">
+            {summary.orderPipeline.map((item) => (
+              <div className="pipeline-row" key={item.status}>
+                <div className="pipeline-main">
+                  <span className={`badge ${statusClass[item.status] ?? "badge-neutral"}`}>{item.label}</span>
+                  <span className="pipeline-count">{item.count}</span>
+                </div>
+                <div className="pipeline-track">
+                  <div className="pipeline-fill" style={{ width: `${Math.min(100, item.count > 0 ? Math.max(8, (item.count / Math.max(...summary.orderPipeline.map((x) => x.count), 1)) * 100) : 0)}%` }} />
+                </div>
+              </div>
+            ))}
           </div>
         </article>
+      </section>
+
+      <section className="dashboard-grid dashboard-grid-secondary">
         <article className="card card-pad">
-          <h2 style={{ margin:0 }}>Order lifecycle</h2>
-          <p className="page-description">Controlled movement from request to delivery.</p>
-          <div style={{ marginTop:18, display:"grid", gap:10 }}>
-            {["Order created","Payment confirmed","Stock reserved","Picking","Packing","Dispatch","Delivery"].map((step,index) => <div key={step} style={{ display:"flex", alignItems:"center", gap:10 }}>
-              <span className="badge badge-blue" style={{ width:27, height:27, justifyContent:"center", padding:0 }}>{index+1}</span><span>{step}</span>
-            </div>)}
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Warehouse</p>
+              <h2>Fulfilment queue</h2>
+              <p className="page-description">Where paid orders currently sit in the warehouse workflow.</p>
+            </div>
+            <a className="section-link" href="/fulfilment">Open fulfilment →</a>
+          </div>
+          <div className="fulfilment-grid">
+            {summary.fulfilmentPipeline.map((item) => (
+              <div className="fulfilment-stat" key={item.status}>
+                <span className={`badge ${statusClass[item.status] ?? "badge-neutral"}`}>{item.label}</span>
+                <strong>{item.count}</strong>
+              </div>
+            ))}
+          </div>
+        </article>
+
+        <article className="card card-pad">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Traceability</p>
+              <h2>Recent activity</h2>
+            </div>
+            <a className="section-link" href="/activity">View all →</a>
+          </div>
+          <div className="activity-list">
+            {summary.recentActivity.map((event) => (
+              <div className="activity-row" key={event.id}>
+                <span className="activity-dot" />
+                <div className="activity-copy">
+                  <strong>{event.action.replaceAll("_", " ")}</strong>
+                  <span>{event.entityType} · {event.actorName ?? "System"}</span>
+                </div>
+                <time>{event.createdAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</time>
+              </div>
+            ))}
+            {summary.recentActivity.length === 0 ? <div className="empty-state">No activity recorded yet.</div> : null}
           </div>
         </article>
       </section>
