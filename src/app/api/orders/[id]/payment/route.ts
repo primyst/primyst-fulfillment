@@ -1,30 +1,35 @@
 import { NextResponse } from "next/server";
 import { requirePaymentManager } from "@/lib/authorization/payment";
-import { createCheckoutSession } from "@/lib/payments/service";
+import { confirmOrderPayment } from "@/lib/payments/service";
+import { confirmPaymentSchema } from "@/lib/validation/payment";
 
 export async function POST(
-  _: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const actor = await requirePaymentManager();
-    const result = await createCheckoutSession((await params).id, actor.id);
+    const body = await request.json();
+    const parsed = confirmPaymentSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid payment details." }, { status: 400 });
+    }
+
+    const result = await confirmOrderPayment((await params).id, actor.id, parsed.data);
 
     if (!result) {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
 
-    return NextResponse.json({
-      checkoutUrl: result.checkoutUrl,
-      payment: result.payment,
-    });
+    return NextResponse.json(result);
   } catch (error) {
     if (error instanceof Error && error.message === "AUTHENTICATION_REQUIRED") {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
 
     if (error instanceof Error && error.message === "FORBIDDEN") {
-      return NextResponse.json({ error: "You do not have permission to initiate payments." }, { status: 403 });
+      return NextResponse.json({ error: "You do not have permission to confirm payments." }, { status: 403 });
     }
 
     if (error instanceof Error && error.message === "ORDER_NOT_AWAITING_PAYMENT") {
@@ -35,18 +40,14 @@ export async function POST(
       return NextResponse.json({ error: "Order has already been paid." }, { status: 409 });
     }
 
-    if (error instanceof Error && error.message === "ORDER_AMOUNT_INVALID") {
-      return NextResponse.json({ error: "Order total must be greater than zero." }, { status: 400 });
-    }
-
     if (error instanceof Error && error.message === "ORDER_ITEMS_MISSING") {
       return NextResponse.json({ error: "Order has no items." }, { status: 409 });
     }
 
-    if (error instanceof Error && error.message === "APP_URL_NOT_CONFIGURED") {
-      return NextResponse.json({ error: "Payment configuration is incomplete." }, { status: 500 });
+    if (error instanceof Error && error.message === "INSUFFICIENT_INVENTORY") {
+      return NextResponse.json({ error: "Insufficient inventory to reserve this order." }, { status: 409 });
     }
 
-    return NextResponse.json({ error: "Unable to start payment." }, { status: 500 });
+    return NextResponse.json({ error: "Unable to confirm payment." }, { status: 500 });
   }
 }
