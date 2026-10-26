@@ -15,5 +15,9 @@ export default async function OrdersPage() {
     listOrders({ limit: 50, offset: 0 }),
   ]);
   const canManage = ["OWNER", "ADMINISTRATOR", "OPERATIONS_MANAGER", "ACCOUNTANT"].includes(actor.role);
-  return <AppShell staff={actor}><OrderManager initialOrders={orders} customers={customers} products={products} canManage={canManage} /></AppShell>;
+  const serializedOrders = orders.map((order) => ({
+    ...order,
+    createdAt: order.createdAt.toISOString(),
+  }));
+  return <AppShell staff={actor}><OrderManager initialOrders={serializedOrders} customers={customers} products={products} canManage={canManage} /></AppShell>;
 }
