@@ -1,9 +1,13 @@
 "use client";
 
+import { Suspense } from "react";
+
+"use client";
+
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-export default function ActivateStaffPage() {
+function ActivateStaffForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
@@ -81,5 +85,14 @@ export default function ActivateStaffPage() {
         <button type="submit" disabled={pending}>{pending ? "Activating..." : "Set password & activate"}</button>
       </form>
     </main>
+  );
+}
+
+
+export default function ActivateStaffPage() {
+  return (
+    <Suspense fallback={<main style={{ maxWidth: 480, margin: "80px auto", padding: 24 }}>Loading activation...</main>}>
+      <ActivateStaffForm />
+    </Suspense>
   );
 }
