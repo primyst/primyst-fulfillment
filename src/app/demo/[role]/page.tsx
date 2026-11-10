@@ -42,7 +42,7 @@ const roles: Record<string, RoleConfig> = {
       { id: "fulfilment", eyebrow: "Fulfilment", title: "Warehouse pipeline", description: "Paid orders progressing through fulfilment.", rows: [["ORD-1048", "PICKING", "Warehouse A"], ["ORD-1046", "PACKING", "Warehouse A"], ["ORD-1042", "DISPATCHED", "Courier booked"], ["ORD-1039", "DELIVERED", "Completed"]] },
     ],
   },
-  warehouse-staff: {
+  "warehouse-staff": {
     value: "WAREHOUSE_STAFF",
     label: "Warehouse Staff",
     description: "Work through the fulfilment queue from picking to packing and dispatch.",
