@@ -112,7 +112,7 @@ function LandingPage() {
 
         <div className="landing-role-grid">
           {demoRoles.map((item, index) => (
-            <a className="landing-role-card" href={`/demo?role=${item.value}`} key={item.value}>
+            <a className="landing-role-card" href="/demo" key={item.value}>
               <span className="landing-role-number">0{index + 1}</span>
               <div>
                 <h3>{item.role}</h3>
