@@ -30,7 +30,7 @@ const roles: Record<string, RoleConfig> = {
       { id: "records", eyebrow: "Core records", title: "Business records", description: "The records administrators keep organised and available to the operation.", rows: [["Customers", "86", "Active records"], ["Products", "342", "Catalogue records"], ["Categories", "18", "Product groups"], ["Audit events", "1,284", "Recorded actions"]] },
     ],
   },
-  operations-manager: {
+  "operations-manager": {
     value: "OPERATIONS_MANAGER",
     label: "Operations Manager",
     description: "Run the connected flow from customer order through payment, inventory and fulfilment.",
