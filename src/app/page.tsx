@@ -13,7 +13,7 @@ function Logo({ className = "", size = "md", color = "text-ink" }: { className?:
 
   return (
     <div className={`${w} ${color} ${className}`}>
-      <svg viewBox="0 0 460 119" preserveAspectRatio="xMidYMid meet" className="h-auto w-full" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 460 119" preserveAspectRatio="xMinYMid meet" className="block h-auto w-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
         <g transform="translate(0.000000,119.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
           <path d="M1847 979 c-74 -18 -135 -65 -156 -122 -7 -17 -11 -109 -11 -222 0 -106 -3 -200 -6 -209 -5 -12 -21 -16 -65 -16 l-59 0 0 210 0 210 60 0 60 0 0 70 0 70 -205 0 -206 0 3 -67 3 -68 58 -3 57 -3 0 -209 0 -210 -82 0 -83 0 -31 53 -31 53 38 36 c58 56 73 92 73 178 0 89 -14 121 -78 177 -64 56 -96 63 -310 63 l-186 0 0 -70 0 -71 -57 59 c-76 76 -98 82 -317 82 l-176 0 0 -350 0 -350 85 0 85 0 0 100 0 100 93 0 c132 0 161 11 230 82 l57 59 0 -170 0 -171 80 0 80 0 2 63 c0 34 1 69 0 77 -1 8 1 27 4 43 5 26 8 27 69 27 l64 0 37 -67 c20 -38 47 -79 58 -92 43 -49 62 -51 421 -51 l335 0 0 269 c0 232 2 272 16 285 22 23 60 20 84 -6 19 -20 20 -34 20 -219 l0 -197 33 -48 c78 -118 259 -129 354 -21 46 52 53 91 53 293 0 163 2 183 18 197 25 23 58 21 82 -3 19 -19 20 -33 20 -285 l0 -265 80 0 80 0 0 273 c0 250 -2 276 -20 316 -37 80 -107 124 -200 124 -66 0 -123 -22 -162 -64 -53 -55 -58 -81 -58 -287 0 -176 -1 -190 -20 -210 -24 -26 -47 -28 -78 -6 -21 15 -22 20 -22 198 0 219 -9 256 -76 315 -27 23 -59 42 -82 46 -20 3 -46 8 -57 10 -11 2 -37 -1 -58 -6z m-1346 -178 c25 -25 29 -37 29 -81 0 -44 -4 -56 -29 -81 -28 -27 -34 -29 -110 -29 l-81 0 0 110 0 110 81 0 c76 0 82 -2 110 -29z m564 7 c31 -27 43 -85 26 -127 -20 -46 -63 -63 -156 -59 l-80 3 -3 80 c-5 128 -7 125 98 125 78 0 92 -3 115 -22z" />
           <path d="M2693 823 c2 -82 9 -165 16 -185 20 -65 71 -120 139 -153 l61 -30 1 -92 0 -93 80 0 80 0 0 94 0 93 46 18 c81 31 132 88 159 178 l11 37 31 -43 c45 -64 98 -86 224 -94 120 -7 139 -17 139 -73 0 -64 -14 -69 -201 -72 l-164 -3 -3 -68 -3 -67 188 0 c207 0 240 8 295 66 74 79 76 224 4 295 -52 51 -81 61 -199 67 -122 6 -147 18 -147 70 0 60 11 62 288 62 l252 0 0 -189 c0 -104 3 -202 6 -219 9 -43 69 -111 118 -133 25 -11 64 -19 99 -19 l58 0 -3 68 -3 67 -40 3 c-22 2 -45 8 -52 14 -10 8 -13 61 -13 209 l0 199 90 0 90 0 0 70 -449 0 c-506 0 -491 2 -560 -76 l-41 -47 0 62 0 61 -85 0 0 -144 c0 -132 -2 -146 -23 -177 -15 -23 -37 -38 -65 -48 -38 -12 -48 -11 -88 4 -74 28 -84 54 -84 223 l0 142 -86 0 5 -147z" />
@@ -41,7 +41,7 @@ const ORGS: Org[] = [
     name: "Private clinic",
     short: "Healthcare",
     blurb: "Appointments, consultations, prescriptions and billing in one flow.",
-    job: "Amara Obi · follow-up visit · 10:30",
+    job: "Aisha Bello · follow-up visit · 10:30",
     roles: [
       ["Owner", "See daily patients, revenue and staff activity", "Edit clinical notes"],
       ["Admin", "Manage billing, insurance and patient records", "Write prescriptions"],
@@ -51,9 +51,9 @@ const ORGS: Org[] = [
     steps: [
       { by: 3, act: "Check the patient in", done: "Checked in at reception, 10:24" },
       { by: 2, act: "Record the consultation", done: "Consultation recorded, prescription issued" },
-      { by: 1, act: "Raise the invoice", done: "Invoice raised and paid by card" },
+      { by: 1, act: "Raise the invoice", done: "Invoice raised and paid by transfer" },
     ],
-    kpi: [["Patients seen today", "11", "12"], ["Revenue today", "$1,840", "$1,920"]],
+    kpi: [["Patients seen today", "11", "12"], ["Revenue today", "₦184,000", "₦192,000"]],
   },
   {
     name: "Property management",
@@ -69,9 +69,9 @@ const ORGS: Org[] = [
     steps: [
       { by: 3, act: "Report the leak", done: "Reported with a photo by the tenant" },
       { by: 1, act: "Assign to maintenance", done: "Assigned to Tunde, plumber" },
-      { by: 2, act: "Mark fixed and log the cost", done: "Fixed, parts and labour $85" },
+      { by: 2, act: "Mark fixed and log the cost", done: "Fixed, parts and labour ₦85,000" },
     ],
-    kpi: [["Open requests", "3", "2"], ["Repair spend this month", "$410", "$495"]],
+    kpi: [["Open requests", "3", "2"], ["Repair spend this month", "₦410,000", "₦495,000"]],
   },
   {
     name: "Construction firm",
@@ -87,9 +87,9 @@ const ORGS: Org[] = [
     steps: [
       { by: 2, act: "File the report and request cement", done: "Daily report filed, 40 bags requested" },
       { by: 1, act: "Approve against the budget", done: "Approved, within the materials budget" },
-      { by: 3, act: "Pay the supplier", done: "Supplier paid $520" },
+      { by: 3, act: "Pay the supplier", done: "Supplier paid ₦520,000" },
     ],
-    kpi: [["Materials spent", "$18,400", "$18,920"], ["Materials budget left", "$6,100", "$5,580"]],
+    kpi: [["Materials spent", "₦18.4m", "₦18.92m"], ["Materials budget left", "₦6.1m", "₦5.58m"]],
   },
   {
     name: "School",
@@ -105,9 +105,9 @@ const ORGS: Org[] = [
     steps: [
       { by: 2, act: "Submit the marks", done: "Marks submitted for Primary 5" },
       { by: 1, act: "Publish the results", done: "Results published to parents" },
-      { by: 3, act: "View the result and pay the balance", done: "Result viewed, balance of $120 paid" },
+      { by: 3, act: "View the result and pay the balance", done: "Result viewed, balance of ₦120,000 paid" },
     ],
-    kpi: [["Fees collected this term", "$41,200", "$41,320"], ["Outstanding fees", "$6,800", "$6,680"]],
+    kpi: [["Fees collected this term", "₦4.12m", "₦4.132m"], ["Outstanding fees", "₦680,000", "₦668,000"]],
   },
   {
     name: "Logistics company",
@@ -123,7 +123,7 @@ const ORGS: Org[] = [
     steps: [
       { by: 1, act: "Assign to a driver", done: "Assigned to Musa, truck 7" },
       { by: 2, act: "Confirm delivery with proof", done: "Delivered, signed proof uploaded" },
-      { by: 3, act: "Send the invoice", done: "Invoice sent for $640" },
+      { by: 3, act: "Send the invoice", done: "Invoice sent for ₦640,000" },
     ],
     kpi: [["Trips completed today", "8", "9"], ["Delays today", "2", "2"]],
   },
