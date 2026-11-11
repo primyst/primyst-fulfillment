@@ -1,261 +1,213 @@
-import { redirect } from "next/navigation";
-import { AppShell } from "@/components/app-shell";
-import { ActivityChart } from "@/components/dashboard/activity-chart";
-import { getAuthenticatedStaff } from "@/lib/auth/get-staff";
-import { formatMoney, getDashboardSummary } from "@/lib/dashboard/service";
+"use client";
+import { useState } from "react";
 
-const roleLabels: Record<string, string> = {
-  OWNER: "Owner",
-  ADMINISTRATOR: "Administrator",
-  OPERATIONS_MANAGER: "Operations Manager",
-  WAREHOUSE_STAFF: "Warehouse Staff",
-  ACCOUNTANT: "Accountant",
+const CONTACT = {
+  whatsapp: "https://wa.me/2347035612652",
+  whatsappLabel: "+234 703 561 2652",
+  email: "primyst.solutions@gmail.com",
 };
 
-const statusClass: Record<string, string> = {
-  DRAFT: "badge-neutral", AWAITING_PAYMENT: "badge-warning", PAID: "badge-success",
-  CANCELLED: "badge-danger", REFUNDED: "badge-neutral",
-  PENDING: "badge-warning", PICKING: "badge-blue", PACKING: "badge-blue",
-  DISPATCHED: "badge-success", DELIVERED: "badge-success",
-};
-
-const demoRoles = [
-  {
-    role: "Owner",
-    value: "OWNER",
-    description: "Monitor the business, operational performance and activity.",
-  },
-  {
-    role: "Administrator",
-    value: "ADMINISTRATOR",
-    description: "Manage staff, access and core business records.",
-  },
-  {
-    role: "Operations Manager",
-    value: "OPERATIONS_MANAGER",
-    description: "Manage customers, orders, inventory and fulfilment.",
-  },
-  {
-    role: "Warehouse Staff",
-    value: "WAREHOUSE_STAFF",
-    description: "Process orders through picking, packing and dispatch.",
-  },
-  {
-    role: "Accountant",
-    value: "ACCOUNTANT",
-    description: "Track payments, revenue and financial activity.",
-  },
-];
-
-export default async function Home() {
-  const staff = await getAuthenticatedStaff();
-
-  if (staff) {
-    return <Dashboard staff={staff} />;
-  }
-
-  return <LandingPage />;
-}
-
-function LandingPage() {
+function Logo({ className = "", size = "md", color = "text-ink" }: { className?: string; size?: "sm" | "md" | "lg" | "xl" | "full"; color?: string }) {
+  const w = { sm: "w-32", md: "w-48", lg: "w-64", xl: "w-80", full: "w-full" }[size];
   return (
-    <main className="fulfilment-landing">
-      <header className="landing-header">
-        <a className="landing-brand" href="/">
-          <span className="landing-brand-mark">P</span>
-          <span>
-            <strong>Primyst Fulfilment</strong>
-            <small>Operations Control Centre</small>
-          </span>
-        </a>
-        <a className="landing-header-link" href="#roles">Explore the system</a>
-      </header>
-
-      <section className="landing-hero">
-        <div className="landing-hero-copy">
-          <span className="landing-kicker">Operations Control Centre</span>
-          <h1>Keep the operation moving.</h1>
-          <p>
-            A digital operations system for wholesale businesses — connecting
-            orders, payments, inventory and warehouse fulfilment in one workspace.
-          </p>
-          <div className="landing-actions">
-            <a className="btn-primary landing-primary" href="#roles">
-              Explore the system <span aria-hidden="true">→</span>
-            </a>
-            <span className="landing-note">Simulated business environment · No account required</span>
-          </div>
-        </div>
-
-        <div className="landing-workflow" aria-label="Connected operational workflow">
-          <div className="workflow-label">One connected operation</div>
-          <div className="workflow-line">
-            {["Customers", "Orders", "Payments", "Inventory", "Fulfilment", "Delivery"].map((item, index) => (
-              <div className="workflow-step" key={item}>
-                <span>{item}</span>
-                {index < 5 ? <i aria-hidden="true">→</i> : null}
-              </div>
-            ))}
-          </div>
-          <p>Keep the core operation connected from the first customer order to final delivery.</p>
-        </div>
-      </section>
-
-      <section className="landing-section landing-roles" id="roles">
-        <div className="landing-section-heading">
-          <div>
-            <span className="landing-kicker">Explore by role</span>
-            <h2>See the operation from different perspectives.</h2>
-          </div>
-          <p>Each role works with the same operation, with access and visibility shaped around their responsibilities.</p>
-        </div>
-
-        <div className="landing-role-grid">
-          {demoRoles.map((item, index) => (
-            <a className="landing-role-card" href="/demo" key={item.value}>
-              <span className="landing-role-number">0{index + 1}</span>
-              <div>
-                <h3>{item.role}</h3>
-                <p>{item.description}</p>
-              </div>
-              <span className="landing-role-link">Explore as {item.role} <span aria-hidden="true">→</span></span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section className="landing-section landing-cta" id="contact">
-        <div>
-          <span className="landing-kicker">Built around the operation</span>
-          <h2>Have an operation that needs a system like this?</h2>
-          <p>We design and build digital systems around how your business actually works.</p>
-        </div>
-        <a className="btn-primary landing-primary" href="#contact">
-          Talk to Primyst <span aria-hidden="true">→</span>
-        </a>
-      </section>
-
-      <footer className="landing-footer">
-        <span>Primyst Fulfilment</span>
-        <span>Simulated business case study. All data shown is fictional.</span>
-      </footer>
-    </main>
+    <div className={`${w} ${color} transition-colors duration-300 ${className}`}>
+      <svg viewBox="0 0 460 119" preserveAspectRatio="xMidYMid meet" className="h-auto w-full" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(0.000000,119.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
+          <path d="M1847 979 c-74 -18 -135 -65 -156 -122 -7 -17 -11 -109 -11 -222 0 -106 -3 -200 -6 -209 -5 -12 -21 -16 -65 -16 l-59 0 0 210 0 210 60 0 60 0 0 70 0 70 -205 0 -206 0 3 -67 3 -68 58 -3 57 -3 0 -209 0 -210 -82 0 -83 0 -31 53 -31 53 38 36 c58 56 73 92 73 178 0 89 -14 121 -78 177 -64 56 -96 63 -310 63 l-186 0 0 -70 0 -71 -57 59 c-76 76 -98 82 -317 82 l-176 0 0 -350 0 -350 85 0 85 0 0 100 0 100 93 0 c132 0 161 11 230 82 l57 59 0 -170 0 -171 80 0 80 0 2 63 c0 34 1 69 0 77 -1 8 1 27 4 43 5 26 8 27 69 27 l64 0 37 -67 c20 -38 47 -79 58 -92 43 -49 62 -51 421 -51 l335 0 0 269 c0 232 2 272 16 285 22 23 60 20 84 -6 19 -20 20 -34 20 -219 l0 -197 33 -48 c78 -118 259 -129 354 -21 46 52 53 91 53 293 0 163 2 183 18 197 25 23 58 21 82 -3 19 -19 20 -33 20 -285 l0 -265 80 0 80 0 0 273 c0 250 -2 276 -20 316 -37 80 -107 124 -200 124 -66 0 -123 -22 -162 -64 -53 -55 -58 -81 -58 -287 0 -176 -1 -190 -20 -210 -24 -26 -47 -28 -78 -6 -21 15 -22 20 -22 198 0 219 -9 256 -76 315 -27 23 -59 42 -82 46 -20 3 -46 8 -57 10 -11 2 -37 -1 -58 -6z m-1346 -178 c25 -25 29 -37 29 -81 0 -44 -4 -56 -29 -81 -28 -27 -34 -29 -110 -29 l-81 0 0 110 0 110 81 0 c76 0 82 -2 110 -29z m564 7 c31 -27 43 -85 26 -127 -20 -46 -63 -63 -156 -59 l-80 3 -3 80 c-5 128 -7 125 98 125 78 0 92 -3 115 -22z" />
+          <path d="M2693 823 c2 -82 9 -165 16 -185 20 -65 71 -120 139 -153 l61 -30 1 -92 0 -93 80 0 80 0 0 94 0 93 46 18 c81 31 132 88 159 178 l11 37 31 -43 c45 -64 98 -86 224 -94 120 -7 139 -17 139 -73 0 -64 -14 -69 -201 -72 l-164 -3 -3 -68 -3 -67 188 0 c207 0 240 8 295 66 74 79 76 224 4 295 -52 51 -81 61 -199 67 -122 6 -147 18 -147 70 0 60 11 62 288 62 l252 0 0 -189 c0 -104 3 -202 6 -219 9 -43 69 -111 118 -133 25 -11 64 -19 99 -19 l58 0 -3 68 -3 67 -40 3 c-22 2 -45 8 -52 14 -10 8 -13 61 -13 209 l0 199 90 0 90 0 0 70 0 70 -449 0 c-506 0 -491 2 -560 -76 l-41 -47 0 62 0 61 -85 0 -85 0 0 -144 c0 -132 -2 -146 -23 -177 -15 -23 -37 -38 -65 -48 -38 -12 -48 -11 -88 4 -74 28 -84 54 -84 223 l0 142 -86 0 -86 0 5 -147z" />
+          <path d="M4338 421 c-67 -60 -29 -161 60 -161 102 1 127 132 35 179 -35 18 -60 13 -95 -18z" />
+        </g>
+      </svg>
+    </div>
   );
 }
 
-async function Dashboard({ staff }: { staff: { firstName: string; lastName: string; role: string } }) {
-  const summary = await getDashboardSummary();
+type Role = [name: string, can: string, cannot: string];
+type Step = { by: number; act: string; done: string };
+type Org = { name: string; blurb: string; job: string; roles: Role[]; steps: Step[]; kpi: [string, string, string][] };
 
-  const cards = [
-    ["Orders today", summary.ordersToday, "New orders"],
-    ["Awaiting payment", summary.awaitingPayment, "Need confirmation"],
-    ["Paid orders", summary.paidOrders, "Ready / processing"],
-    ["Pending fulfilment", summary.pendingFulfilment, "Warehouse queue"],
-    ["Low stock", summary.lowStock, "At or below threshold"],
-    ["Confirmed revenue", formatMoney(summary.confirmedRevenue), "All confirmed payments"],
-  ];
+const ORGS: Org[] = [
+  {
+    name: "Private clinic",
+    blurb: "Appointments, consultations, prescriptions and billing in one flow.",
+    job: "Amara Obi, follow-up visit, 10:30",
+    roles: [
+      ["Owner", "See daily patients, revenue and staff activity", "Edit clinical notes"],
+      ["Admin", "Manage billing, insurance and patient records", "Write prescriptions"],
+      ["Doctor", "Record consultations and prescriptions", "Change prices or see revenue"],
+      ["Receptionist", "Book and check in patients", "Open clinical notes"],
+    ],
+    steps: [
+      { by: 3, act: "Check the patient in", done: "Checked in at reception, 10:24" },
+      { by: 2, act: "Record the consultation", done: "Consultation recorded, prescription issued" },
+      { by: 1, act: "Raise the invoice", done: "Invoice raised and paid by card" },
+    ],
+    kpi: [["Patients seen today", "11", "12"], ["Revenue today", "$1,840", "$1,920"]],
+  },
+  {
+    name: "Property management",
+    blurb: "Maintenance requests, rent and running costs, tracked per unit.",
+    job: "Leaking kitchen pipe, Unit 4B",
+    roles: [
+      ["Owner", "See costs and rent status for each property", "Assign repair crews"],
+      ["Manager", "Assign repairs and follow up with tenants", "Change owner payout settings"],
+      ["Maintenance", "Update repair status and log costs", "See rent or other tenants"],
+      ["Tenant", "Report faults and track their own requests", "See other units"],
+    ],
+    steps: [
+      { by: 3, act: "Report the leak", done: "Reported with a photo by the tenant" },
+      { by: 1, act: "Assign to maintenance", done: "Assigned to Tunde, plumber" },
+      { by: 2, act: "Mark fixed and log the cost", done: "Fixed, parts and labour $85" },
+    ],
+    kpi: [["Open requests", "3", "2"], ["Repair spend this month", "$410", "$495"]],
+  },
+  {
+    name: "Construction firm",
+    blurb: "Site reports, material approvals and supplier payments for every job.",
+    job: "Block B, 40 bags of cement",
+    roles: [
+      ["Owner", "See budget, spend and profit for each job", "File site reports"],
+      ["Project manager", "Approve purchases against the job budget", "Pay suppliers"],
+      ["Site supervisor", "File daily reports and request materials", "See budgets or profit"],
+      ["Accountant", "Pay suppliers and record costs", "Approve site requests"],
+    ],
+    steps: [
+      { by: 2, act: "File the report and request cement", done: "Daily report filed, 40 bags requested" },
+      { by: 1, act: "Approve against the budget", done: "Approved, within the materials budget" },
+      { by: 3, act: "Pay the supplier", done: "Supplier paid $520" },
+    ],
+    kpi: [["Materials spent", "$18,400", "$18,920"], ["Materials budget left", "$6,100", "$5,580"]],
+  },
+  {
+    name: "School",
+    blurb: "Attendance, results and fees, seen by staff and parents.",
+    job: "Primary 5, Term 2 results",
+    roles: [
+      ["Proprietor", "See enrolment and fee collection", "Edit marks"],
+      ["Admin", "Publish results and track fees", "Enter marks"],
+      ["Teacher", "Take attendance and enter marks", "See fees"],
+      ["Parent", "See their child’s results and fee balance", "See other children"],
+    ],
+    steps: [
+      { by: 2, act: "Submit the marks", done: "Marks submitted for Primary 5" },
+      { by: 1, act: "Publish the results", done: "Results published to parents" },
+      { by: 3, act: "View the result and pay the balance", done: "Result viewed, balance of $120 paid" },
+    ],
+    kpi: [["Fees collected this term", "$41,200", "$41,320"], ["Outstanding fees", "$6,800", "$6,680"]],
+  },
+  {
+    name: "Logistics company",
+    blurb: "Deliveries, driver updates and invoicing, from dispatch to payment.",
+    job: "Delivery to the Harbour Road warehouse",
+    roles: [
+      ["Owner", "See trips, fuel cost and delays", "Assign drivers"],
+      ["Dispatcher", "Assign deliveries and track every trip", "See invoices or profit"],
+      ["Driver", "Update trip status and upload proof", "See other drivers or pricing"],
+      ["Accountant", "Invoice completed trips and track payments", "Reassign deliveries"],
+    ],
+    steps: [
+      { by: 1, act: "Assign to a driver", done: "Assigned to Musa, truck 7" },
+      { by: 2, act: "Confirm delivery with proof", done: "Delivered, signed proof uploaded" },
+      { by: 3, act: "Send the invoice", done: "Invoice sent for $640" },
+    ],
+    kpi: [["Trips completed today", "8", "9"], ["Delays today", "2", "2"]],
+  },
+];
+
+export default function PrimystRoleDemo() {
+  const [o, setO] = useState(0);
+  const [r, setR] = useState(0);
+  const [prog, setProg] = useState<number[]>(ORGS.map(() => 0));
+  const org = ORGS[o];
+  const p = prog[o];
+  const done = p >= org.steps.length;
+  const [, can, cannot] = org.roles[r];
+  const bump = (v: number) => setProg((a) => a.map((x, i) => (i === o ? v : x)));
+  const btn = (on: boolean) =>
+    `rounded-full border px-4 py-2 text-sm transition-colors ${on ? "border-[#181818] bg-[#181818] text-[#f5f4f0]" : "border-[#181818]/25 hover:border-[#181818]"}`;
 
   return (
-    <AppShell staff={staff}>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">Operations overview</p>
-          <h1 className="page-title">Good to see you, {staff.firstName}.</h1>
-          <p className="page-description">Live operating position · {roleLabels[staff.role] ?? staff.role}</p>
+    <main className="min-h-screen bg-[#e9e7e1] text-[#181818]">
+      <div className="mx-auto max-w-3xl px-5 py-10">
+        <Logo size="sm" color="text-[#181818]" />
+        <h1 className="mt-10 text-3xl font-semibold leading-tight sm:text-4xl">Software built around how your business actually runs.</h1>
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-[#181818]/75">
+          Every business has people who do different jobs, someone who approves, and someone who needs to see the result. Primyst builds the system that matches that. Pick a kind of organization below, then switch between its roles to watch one job move through.
+        </p>
+
+        <h2 className="mt-12 text-sm font-medium">Choose an organization</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {ORGS.map((g, i) => (
+            <button key={g.name} onClick={() => { setO(i); setR(0); }} className={btn(i === o)}>{g.name}</button>
+          ))}
         </div>
-        <div className="badge badge-success"><span className="status-dot" />System operational</div>
+        <p className="mt-3 text-sm text-[#181818]/65">{org.blurb}</p>
+
+        <h2 className="mt-10 text-sm font-medium">View it as</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {org.roles.map((x, i) => (
+            <button key={x[0]} onClick={() => setR(i)} className={btn(i === r)}>{x[0]}</button>
+          ))}
+        </div>
+
+        <section className="mt-5 rounded-2xl border border-[#181818]/15 bg-[#f5f4f0] p-5 sm:p-6">
+          <p className="text-sm"><span className="font-medium">Can:</span> {can}</p>
+          <p className="mt-1 text-sm text-[#181818]/65"><span className="font-medium text-[#181818]">Cannot:</span> {cannot}</p>
+
+          <h3 className="mt-6 text-lg font-semibold">{org.job}</h3>
+          <ol className="mt-2">
+            {org.steps.map((s, i) => {
+              const st = i < p ? "done" : i === p ? "now" : "later";
+              const who = org.roles[s.by][0];
+              return (
+                <li key={i} className="flex gap-3 border-t border-[#181818]/10 py-3">
+                  <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${st === "done" ? "bg-[#181818] text-[#f5f4f0]" : st === "now" ? "border-2 border-[#181818]" : "border border-[#181818]/25 text-[#181818]/40"}`}>
+                    {st === "done" ? "✓" : i + 1}
+                  </span>
+                  <div className="flex-1">
+                    <p className={st === "later" ? "text-[#181818]/40" : ""}>{st === "done" ? s.done : s.act}</p>
+                    <p className="text-xs text-[#181818]/50">{who}</p>
+                    {st === "now" && (s.by === r ? (
+                      <button onClick={() => bump(p + 1)} className="mt-2 rounded-full bg-[#181818] px-4 py-2 text-sm text-[#f5f4f0]">Mark as done</button>
+                    ) : (
+                      <button onClick={() => setR(s.by)} className="mt-2 text-sm underline underline-offset-4">Waiting on {who}. View as {who}</button>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          {r === 0 && (
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#181818]/10 pt-5">
+              {org.kpi.map((k) => (
+                <div key={k[0]}>
+                  <p className="text-2xl font-semibold">{done ? k[2] : k[1]}</p>
+                  <p className="text-xs text-[#181818]/60">{k[0]}</p>
+                </div>
+              ))}
+              <p className="col-span-2 text-xs text-[#181818]/55">These figures update when the team finishes the job. Switch roles to move it along.</p>
+            </div>
+          )}
+
+          {done && (
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#181818]/10 pt-4">
+              <p className="text-sm">The job is complete. The owner’s figures are updated.</p>
+              <button onClick={() => bump(0)} className="shrink-0 text-sm underline underline-offset-4">Run it again</button>
+            </div>
+          )}
+        </section>
+        <p className="mt-3 text-xs text-[#181818]/50">Demo data only. Nothing here is saved.</p>
+
+        <section className="mt-14 rounded-2xl bg-[#181818] p-6 text-[#f5f4f0] sm:p-8">
+          <h2 className="text-2xl font-semibold">Need something like this for your business?</h2>
+          <p className="mt-2 max-w-md text-[#f5f4f0]/70">Tell me how your operation runs and I will build the system around it.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={CONTACT.whatsapp} className="rounded-full bg-[#f5f4f0] px-5 py-2.5 text-sm font-medium text-[#181818]">WhatsApp {CONTACT.whatsappLabel}</a>
+            <a href={`mailto:${CONTACT.email}`} className="rounded-full border border-[#f5f4f0]/40 px-5 py-2.5 text-sm">{CONTACT.email}</a>
+          </div>
+        </section>
       </div>
-
-      <section className="metric-grid">
-        {cards.map(([label, value, hint]) => (
-          <article className="card metric-card" key={String(label)}>
-            <div className="metric-label">{label}</div>
-            <div className="metric-value">{value}</div>
-            <div className="metric-hint">{hint}</div>
-          </article>
-        ))}
-      </section>
-
-      <section className="dashboard-grid dashboard-grid-primary">
-        <article className="card card-pad">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Demand</p>
-              <h2>Orders created</h2>
-              <p className="page-description">Actual orders created over the last seven days.</p>
-            </div>
-            <span className="badge badge-neutral">7 days</span>
-          </div>
-          <ActivityChart data={summary.orderActivity} />
-        </article>
-
-        <article className="card card-pad">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Order control</p>
-              <h2>Current pipeline</h2>
-              <p className="page-description">Live order distribution by status.</p>
-            </div>
-          </div>
-          <div className="pipeline-list">
-            {summary.orderPipeline.map((item) => (
-              <div className="pipeline-row" key={item.status}>
-                <div className="pipeline-main">
-                  <span className={`badge ${statusClass[item.status] ?? "badge-neutral"}`}>{item.label}</span>
-                  <span className="pipeline-count">{item.count}</span>
-                </div>
-                <div className="pipeline-track">
-                  <div className="pipeline-fill" style={{ width: `${Math.min(100, item.count > 0 ? Math.max(8, (item.count / Math.max(...summary.orderPipeline.map((x) => x.count), 1)) * 100) : 0)}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </article>
-      </section>
-
-      <section className="dashboard-grid dashboard-grid-secondary">
-        <article className="card card-pad">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Warehouse</p>
-              <h2>Fulfilment queue</h2>
-              <p className="page-description">Where paid orders currently sit in the warehouse workflow.</p>
-            </div>
-            <a className="section-link" href="/fulfilment">Open fulfilment →</a>
-          </div>
-          <div className="fulfilment-grid">
-            {summary.fulfilmentPipeline.map((item) => (
-              <div className="fulfilment-stat" key={item.status}>
-                <span className={`badge ${statusClass[item.status] ?? "badge-neutral"}`}>{item.label}</span>
-                <strong>{item.count}</strong>
-              </div>
-            ))}
-          </div>
-        </article>
-
-        <article className="card card-pad">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Traceability</p>
-              <h2>Recent activity</h2>
-            </div>
-            <a className="section-link" href="/activity">View all →</a>
-          </div>
-          <div className="activity-list">
-            {summary.recentActivity.map((event) => (
-              <div className="activity-row" key={event.id}>
-                <span className="activity-dot" />
-                <div className="activity-copy">
-                  <strong>{event.action.replaceAll("_", " ")}</strong>
-                  <span>{event.entityType} · {event.actorName ?? "System"}</span>
-                </div>
-                <time>{event.createdAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</time>
-              </div>
-            ))}
-            {summary.recentActivity.length === 0 ? <div className="empty-state">No activity recorded yet.</div> : null}
-          </div>
-        </article>
-      </section>
-    </AppShell>
+    </main>
   );
 }
