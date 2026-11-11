@@ -26,6 +26,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "drizzle-kit": "^0.31.4",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "@tailwindcss/postcss": "^4",    "tailwindcss": "^4"
   }
 }
