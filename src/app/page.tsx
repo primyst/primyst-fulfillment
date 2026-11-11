@@ -41,7 +41,7 @@ const ORGS: Org[] = [
     name: "Private clinic",
     short: "Healthcare",
     blurb: "Appointments, consultations, prescriptions and billing in one flow.",
-    job: "Aisha Bello · follow-up visit · 10:30",
+    job: "Emily Carter · follow-up visit · 10:30",
     roles: [
       ["Owner", "See daily patients, revenue and staff activity", "Edit clinical notes"],
       ["Admin", "Manage billing, insurance and patient records", "Write prescriptions"],
@@ -51,9 +51,9 @@ const ORGS: Org[] = [
     steps: [
       { by: 3, act: "Check the patient in", done: "Checked in at reception, 10:24" },
       { by: 2, act: "Record the consultation", done: "Consultation recorded, prescription issued" },
-      { by: 1, act: "Raise the invoice", done: "Invoice raised and paid by transfer" },
+      { by: 1, act: "Raise the invoice", done: "Invoice raised and paid by card" },
     ],
-    kpi: [["Patients seen today", "11", "12"], ["Revenue today", "₦184,000", "₦192,000"]],
+    kpi: [["Patients seen today", "11", "12"], ["Revenue today", "$1,840", "$1,920"]],
   },
   {
     name: "Property management",
@@ -69,9 +69,9 @@ const ORGS: Org[] = [
     steps: [
       { by: 3, act: "Report the leak", done: "Reported with a photo by the tenant" },
       { by: 1, act: "Assign to maintenance", done: "Assigned to Tunde, plumber" },
-      { by: 2, act: "Mark fixed and log the cost", done: "Fixed, parts and labour ₦85,000" },
+      { by: 2, act: "Mark fixed and log the cost", done: "Fixed, parts and labour $85" },
     ],
-    kpi: [["Open requests", "3", "2"], ["Repair spend this month", "₦410,000", "₦495,000"]],
+    kpi: [["Open requests", "3", "2"], ["Repair spend this month", "$410", "$495"]],
   },
   {
     name: "Construction firm",
@@ -87,9 +87,9 @@ const ORGS: Org[] = [
     steps: [
       { by: 2, act: "File the report and request cement", done: "Daily report filed, 40 bags requested" },
       { by: 1, act: "Approve against the budget", done: "Approved, within the materials budget" },
-      { by: 3, act: "Pay the supplier", done: "Supplier paid ₦520,000" },
+      { by: 3, act: "Pay the supplier", done: "Supplier paid $520" },
     ],
-    kpi: [["Materials spent", "₦18.4m", "₦18.92m"], ["Materials budget left", "₦6.1m", "₦5.58m"]],
+    kpi: [["Materials spent", "$18,400", "$18,920"], ["Materials budget left", "$6,100", "$5,580"]],
   },
   {
     name: "School",
@@ -105,9 +105,9 @@ const ORGS: Org[] = [
     steps: [
       { by: 2, act: "Submit the marks", done: "Marks submitted for Primary 5" },
       { by: 1, act: "Publish the results", done: "Results published to parents" },
-      { by: 3, act: "View the result and pay the balance", done: "Result viewed, balance of ₦120,000 paid" },
+      { by: 3, act: "View the result and pay the balance", done: "Result viewed, balance of $120 paid" },
     ],
-    kpi: [["Fees collected this term", "₦4.12m", "₦4.132m"], ["Outstanding fees", "₦680,000", "₦668,000"]],
+    kpi: [["Fees collected this term", "$41,200", "$41,320"], ["Outstanding fees", "$6,800", "$6,680"]],
   },
   {
     name: "Logistics company",
@@ -123,7 +123,7 @@ const ORGS: Org[] = [
     steps: [
       { by: 1, act: "Assign to a driver", done: "Assigned to Musa, truck 7" },
       { by: 2, act: "Confirm delivery with proof", done: "Delivered, signed proof uploaded" },
-      { by: 3, act: "Send the invoice", done: "Invoice sent for ₦640,000" },
+      { by: 3, act: "Send the invoice", done: "Invoice sent for $640" },
     ],
     kpi: [["Trips completed today", "8", "9"], ["Delays today", "2", "2"]],
   },
