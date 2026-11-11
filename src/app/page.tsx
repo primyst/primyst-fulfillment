@@ -447,17 +447,41 @@ export default function PrimystRoleDemo() {
             </button>
           </div>
 
-          <div className="mt-10 grid gap-px overflow-hidden rounded-[1.4rem] border border-black/10 bg-black/10 sm:grid-cols-2 lg:grid-cols-5">
-            {ORGS.map((org, i) => (
-              <button key={org.name} onClick={() => openOrg(i)} className="group bg-[#f8f7f3] p-5 text-left transition hover:bg-white">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase tracking-[0.14em] text-black/35">{org.short}</span>
-                  <Arrow />
+          <div className="mt-10 grid overflow-hidden rounded-[1.5rem] border border-black/10 bg-[#181818] text-white lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="min-h-[280px] p-7 sm:p-9">
+              <div className="flex h-full flex-col justify-between">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-white/40">Choose a starting point</p>
+                  <h3 className="mt-5 max-w-xl font-serif text-3xl leading-tight tracking-[-0.03em] sm:text-4xl">
+                    Pick the kind of organisation closest to yours.
+                  </h3>
+                  <p className="mt-4 max-w-lg text-sm leading-6 text-white/55">
+                    You will enter a focused demo built around its people, approvals, records and day-to-day work.
+                  </p>
                 </div>
-                <h3 className="mt-12 text-sm font-semibold">{org.name}</h3>
-                <p className="mt-2 text-xs leading-5 text-black/50">{org.blurb}</p>
-              </button>
-            ))}
+                <button onClick={() => setSelectorOpen(true)} className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-[#181818]">
+                  Select organisation <Arrow />
+                </button>
+              </div>
+            </div>
+            <div className="border-t border-white/10 bg-white/[0.04] p-7 sm:p-9 lg:border-l lg:border-t-0">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/40">Inside each demo</p>
+              <div className="mt-7 space-y-4">
+                {[
+                  ["01", "People", "Who is responsible for each part of the work."],
+                  ["02", "Flow", "What happens next, and who needs to act."],
+                  ["03", "Visibility", "What the right person can see when it matters."],
+                ].map(([number, title, description]) => (
+                  <div key={number} className="flex gap-4 border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
+                    <span className="text-[10px] text-white/35">{number}</span>
+                    <div>
+                      <p className="text-sm font-medium">{title}</p>
+                      <p className="mt-1 text-xs leading-5 text-white/45">{description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -498,7 +522,7 @@ export default function PrimystRoleDemo() {
             </div>
             <div className="grid max-h-[62vh] overflow-y-auto sm:grid-cols-2">
               {ORGS.map((org, i) => (
-                <button key={org.name} onClick={() => openOrg(i)} className="group border-b border-black/10 p-6 text-left transition hover:bg-white sm:p-7 sm:nth-[odd]:border-r">
+                <button key={org.name} onClick={() => openOrg(i)} className="group border-b border-black/10 p-6 text-left transition hover:bg-white sm:p-7 sm:[&:nth-child(odd)]:border-r">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/35">{org.short}</span>
                     <span className="translate-x-0 text-black/35 transition group-hover:translate-x-1 group-hover:text-black">↗</span>
